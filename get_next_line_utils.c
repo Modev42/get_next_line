@@ -11,18 +11,18 @@
 /* ************************************************************************** */
 
 #include "get_next_line.h"
-#include <stdlib.h>
 
-size_t	ft_strlen(const char *s)
+size_t	gnl_strlen(const char *s)
 {
-	size_t	len = 0;
+	const char	*start;
 
-	while (s && s[len])
-		len++;
-	return (len);
+	start = s;
+	while (*s)
+		s++;
+	return (s - start);
 }
 
-char	*ft_strchr(const char *s, int c)
+char	*gnl_strchr(const char *s, int c)
 {
 	if (!s)
 		return (NULL);
@@ -37,76 +37,27 @@ char	*ft_strchr(const char *s, int c)
 	return (NULL);
 }
 
-char	*ft_stradd(char *s1, char *s2)
+char	*append_buffer(char *remainder_orig, const char *buffer)
 {
-	size_t	i = 0;
-	size_t	j = 0;
-	char	*res;
-
-	if (!s1 && !s2)
-		return (NULL);
-	res = malloc(ft_strlen(s1) + ft_strlen(s2) + 1);
-	if (!res)
-		return (NULL);
-	while (s1 && s1[i])
-	{
-		res[i] = s1[i];
-		i++;
-	}
-	while (s2 && s2[j])
-		res[i++] = s2[j++];
-	res[i] = '\0';
-	free(s1);
-	return (res);
-}
-
-char	*ft_strcopy_until(char *src, char c)
-{
-	size_t	len = 0;
-	char	*copy;
-
-	if (!src)
-		return (NULL);
-	while (src[len] && src[len] != c)
-		len++;
-	if (src[len] == c)
-		len++;
-	copy = malloc(len + 1);
-	if (!copy)
-		return (NULL);
-	for (size_t i = 0; i < len; i++)
-		copy[i] = src[i];
-	copy[len] = '\0';
-	return (copy);
-}
-
-char	*ft_strcut(char *s, size_t start)
-{
-	size_t	len = ft_strlen(s);
-	size_t	i = 0;
 	char	*new_str;
+	char	*p;
+	char	*remainder_ptr;
 
-	if (start >= len)
-		return (free(s), NULL);
-	new_str = malloc(len - start + 1);
+	if (!remainder_orig)
+	{
+		remainder_orig = (char *)malloc(1);
+		remainder_orig[0] = '\0';
+	}
+	new_str = malloc(gnl_strlen(remainder_orig) + gnl_strlen(buffer) + 1);
 	if (!new_str)
 		return (NULL);
-	while (s[start])
-		new_str[i++] = s[start++];
-	new_str[i] = '\0';
-	free(s);
+	p = new_str;
+	remainder_ptr = remainder_orig;
+	while (*remainder_ptr)
+		*p++ = *remainder_ptr++;
+	while (*buffer)
+		*p++ = *buffer++;
+	*p = '\0';
+	free(remainder_orig);
 	return (new_str);
-}
-
-int	ft_has_line(char *s)
-{
-	if (!s)
-		return (0);
-	while (*s)
-	{
-		if (*s == '\n')
-			return (1);
-		s++;
-	}
-	return (0);
 }
